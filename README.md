@@ -19,7 +19,7 @@
 3. **Вставьте в поле ввода эту фразу и нажмите Enter** (она одна для Mac и Windows):
 
 ```
-Поставь метод Коробейникова с https://github.com/korobeinikov-ai/method — прочитай целиком инструкцию для тебя https://raw.githubusercontent.com/korobeinikov-ai/method/main/CLAUDE.md и коротко расскажи, что поставишь. После моего «да» ставь.
+Поставь метод KOROBEINIKOV AI с https://github.com/korobeinikov-ai/method — прочитай целиком инструкцию для тебя https://raw.githubusercontent.com/korobeinikov-ai/method/main/CLAUDE.md и коротко расскажи, что поставишь. После моего «да» ставь.
 ```
 
 Дальше Claude ведёт сам. От вас — несколько кнопок и ответов:

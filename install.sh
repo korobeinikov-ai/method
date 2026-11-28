@@ -31,7 +31,7 @@ if [ -z "$C" ]; then
   echo "2. Вверху окна выберите раздел Code, под полем ввода — папку «Документы»."
   echo "3. Вставьте в поле ввода этот текст и нажмите Enter:"
   echo
-  echo "Поставь метод Коробейникова с https://github.com/korobeinikov-ai/method — прочитай целиком инструкцию для тебя https://raw.githubusercontent.com/korobeinikov-ai/method/main/CLAUDE.md и коротко расскажи, что поставишь. После моего «да» ставь."
+  echo "Поставь метод KOROBEINIKOV AI с https://github.com/korobeinikov-ai/method — прочитай целиком инструкцию для тебя https://raw.githubusercontent.com/korobeinikov-ai/method/main/CLAUDE.md и коротко расскажи, что поставишь. После моего «да» ставь."
   echo
   echo "Уже ставили метод раньше? Переставлять ничего не нужно: в разделе Code откройте папку своего проекта."
   echo "Подробнее: https://github.com/korobeinikov-ai/method"
