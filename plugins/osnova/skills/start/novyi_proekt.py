@@ -6,7 +6,8 @@
 1) папка со скелетом (правила, карта, охрана секретов), метки заполнены;
 2) git: охрана секретов перед каждым сохранением (core.hooksPath .githooks), первая версия;
    с --data — отметка «проводник пройден» и просьба следующему сеансу в папке спросить задачу
-   (с --zadacha — напомнить задачу, которую человек назвал ещё до настройки);
+   (с --zadacha — напомнить задачу, которую человек назвал ещё до настройки); Claude уже открыт в этой
+   папке (её завёл установщик) — просьбы нет: работа идёт дальше в том же сеансе;
 3) закрытая копия на GitHub — если есть вход в GitHub и нет --bez-github.
 Упал посередине — запусти так же ещё раз: продолжит с места остановки.
 """
@@ -19,6 +20,7 @@ from pathlib import Path
 SKELET = Path(__file__).resolve().parent.parent.parent / "skelet"
 NAME = re.compile(r"^[a-z0-9][a-z0-9-]{0,49}$")
 NO_GITHUB = "пока нет — заведём, когда понадобится"
+SLUZHEBNOE = {".claude", ".DS_Store"}  # их кладут Claude и Finder в пустую папку: она всё ещё пустая
 
 
 def run(args, cwd=None):
@@ -57,7 +59,7 @@ def main(argv):
 
     if ours:
         print(f"✅ Папка проекта уже есть — продолжаю с места остановки: {target}")
-    elif target.exists() and any(target.iterdir()):
+    elif target.exists() and any(p.name not in SLUZHEBNOE for p in target.iterdir()):
         print(f"❌ Папка уже есть, и в ней не проект пакета: {target}. Выбери другое имя.")
         return 1
     else:
@@ -88,9 +90,13 @@ def main(argv):
         d = Path(data)
         d.mkdir(parents=True, exist_ok=True)
         (d / "gotovo").write_text("1", encoding="utf-8")
-        (d / "sprosit-zadachu").write_text(str(target), encoding="utf-8")
-        if task and task.strip():
-            (d / "zadacha").write_text(" ".join(task.split())[:300], encoding="utf-8")  # одна строка, коротко
+        (d / "zdes").unlink(missing_ok=True)  # папку, заведённую установщиком, проект занял
+        if Path.cwd().resolve() == target.resolve():
+            print("✅ Claude уже в папке проекта — продолжаем в этом же сеансе")
+        else:
+            (d / "sprosit-zadachu").write_text(str(target), encoding="utf-8")
+            if task and task.strip():
+                (d / "zadacha").write_text(" ".join(task.split())[:300], encoding="utf-8")  # одна строка, коротко
 
     if no_github:
         return 0
