@@ -29,14 +29,21 @@
         "Bash(*railway env* config*)", "Bash(*railway env* show*)", "Bash(*railway env* info*)",
         "Bash(*railway env*variables.*)", "Bash(*pbpaste*)",
         "Read(~/.config/korobeinikov-ai/**)", "Bash(*.config/korobeinikov-ai*)",
-        "Bash(rm -rf:*)", "Bash(rm -fr:*)", "Bash(sudo:*)"
+        "Bash(rm -rf:*)", "Bash(rm -fr:*)", "Bash(sudo:*)",
+        "Bash(*korobeinikov-ai-method/osnova/*/..*)"
       ],
       "allow": [
         "Bash(ls:*)", "Bash(pwd)", "Bash(which:*)", "Bash(git status)", "Bash(gh auth status)",
-        "Bash(python3 \"{CFG}/plugins/cache/korobeinikov-ai-method/osnova/*/skills/start/*)",
-        "Bash(python3 {CFG}/plugins/cache/korobeinikov-ai-method/osnova/*/skills/start/*)",
-        "Bash(bash \"{CFG}/plugins/cache/korobeinikov-ai-method/osnova/*/skills/start/*)",
-        "Bash(bash {CFG}/plugins/cache/korobeinikov-ai-method/osnova/*/skills/start/*)",
+        "Bash(python3 \"{CFG}/plugins/cache/korobeinikov-ai-method/osnova/*/skills/start/novyi_proekt.py\"*)",
+        "Bash(python3 {CFG}/plugins/cache/korobeinikov-ai-method/osnova/*/skills/start/novyi_proekt.py*)",
+        "Bash(python3 \"{CFG}/plugins/cache/korobeinikov-ai-method/osnova/*/skills/start/nastroyki.py\"*)",
+        "Bash(python3 {CFG}/plugins/cache/korobeinikov-ai-method/osnova/*/skills/start/nastroyki.py*)",
+        "Bash(bash \"{CFG}/plugins/cache/korobeinikov-ai-method/osnova/*/skills/start/instrumenty.sh\"*)",
+        "Bash(bash {CFG}/plugins/cache/korobeinikov-ai-method/osnova/*/skills/start/instrumenty.sh*)",
+        "Bash(bash \"{CFG}/plugins/cache/korobeinikov-ai-method/osnova/*/skills/start/proverka.sh\"*)",
+        "Bash(bash {CFG}/plugins/cache/korobeinikov-ai-method/osnova/*/skills/start/proverka.sh*)",
+        "Bash(bash \"{CFG}/plugins/cache/korobeinikov-ai-method/osnova/*/skills/start/baza.sh\"*)",
+        "Bash(bash {CFG}/plugins/cache/korobeinikov-ai-method/osnova/*/skills/start/baza.sh*)",
         "Bash(touch \"{CFG}/plugins/data/osnova-korobeinikov-ai-method/bezopasnost\")",
         "Bash(touch {CFG}/plugins/data/osnova-korobeinikov-ai-method/bezopasnost)"
       ]

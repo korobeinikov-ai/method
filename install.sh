@@ -149,7 +149,7 @@ path, folder = os.path.realpath(sys.argv[1]), sys.argv[2]  # файл-ярлык
 cfg = json.load(open(path)) if os.path.exists(path) else {}
 if cfg.get("hasCompletedOnboarding") and (not folder or cfg.get("projects", {}).get(folder, {}).get("hasTrustDialogAccepted")):
     sys.exit(0)  # всё уже стоит — файл не трогаем
-if os.path.exists(path):
+if os.path.exists(path) and not os.path.exists(path + ".backup-korobeinikov"):  # копия «до установки» — одна
     shutil.copy2(path, path + ".backup-korobeinikov")
 cfg.setdefault("hasCompletedOnboarding", True)
 if folder:

@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """Заводит проект человека из скелета пакета: ~/vibecoding/<папка>.
 
-  novyi_proekt.py <папка> "<Название>" "<Для чего>" [--data DIR] [--zadacha "<задача>"] [--bez-github]
+  novyi_proekt.py <папка> "<Название>" "<Для чего>" [--data DIR] [--zadacha "<задача>"] [--kopiya <имя>] [--bez-github]
 
 1) папка со скелетом (правила, карта, охрана секретов), метки заполнены;
 2) git: охрана секретов перед каждым сохранением (core.hooksPath .githooks), первая версия;
    с --data — отметка «проводник пройден» и просьба следующему сеансу в папке спросить задачу
    (с --zadacha — напомнить задачу, которую человек назвал ещё до настройки); Claude уже открыт в этой
    папке (её завёл установщик) — просьбы нет: работа идёт дальше в том же сеансе;
-3) закрытая копия на GitHub — если есть вход в GitHub и нет --bez-github.
+3) закрытая копия на GitHub — если есть вход в GitHub и нет --bez-github; имя — как у папки или из --kopiya.
 Упал посередине — запусти так же ещё раз: продолжит с места остановки.
 """
 import re
@@ -46,13 +46,14 @@ def opt(argv, name):
 
 
 def main(argv):
-    data, task = opt(argv, "--data"), opt(argv, "--zadacha")
-    args = [a for i, a in enumerate(argv[1:], 1) if not a.startswith("--") and argv[i - 1] not in ("--data", "--zadacha")]
+    data, task, kopiya = opt(argv, "--data"), opt(argv, "--zadacha"), opt(argv, "--kopiya")
+    args = [a for i, a in enumerate(argv[1:], 1) if not a.startswith("--") and argv[i - 1] not in ("--data", "--zadacha", "--kopiya")]
     if len(args) != 3 or not NAME.match(args[0]) or not args[1].strip() or not args[2].strip():
         print(__doc__)
         print("❌ Нужно: имя папки (строчные латинские буквы, цифры, дефис), название и «для чего» — не пустые.")
         return 2
     folder, title, purpose = args
+    repo = kopiya if kopiya and NAME.match(kopiya) else folder  # папка от установщика (moe-delo) — копия по имени дела
     no_github = "--bez-github" in argv
     target = Path.home() / "vibecoding" / folder
     ours = (target / ".githooks" / "pre-commit").is_file() and (target / "CLAUDE.md").is_file()
@@ -104,13 +105,13 @@ def main(argv):
         if not login:
             print("⚠️ Нет входа в GitHub — копию на GitHub заведём позже (нужен вход: gh auth login).")
             return 0
-        code, out = run(["gh", "repo", "create", f"{login}/{folder}", "--private", "--description", title,
+        code, out = run(["gh", "repo", "create", f"{login}/{repo}", "--private", "--description", title,
                          "--source", str(target), "--remote", "origin"])
         if code != 0:
             print(f"⚠️ Закрытую копию на GitHub не завёл: {out.splitlines()[-1] if out else 'нет ответа'}")
             return 0
         structure = target / "STRUCTURE.md"
-        structure.write_text(structure.read_text(encoding="utf-8").replace(NO_GITHUB, f"https://github.com/{login}/{folder}"),
+        structure.write_text(structure.read_text(encoding="utf-8").replace(NO_GITHUB, f"https://github.com/{login}/{repo}"),
                              encoding="utf-8")
         git("add", "STRUCTURE.md")
         git("commit", "-q", "-m", "Карта: где закрытая копия на GitHub")
