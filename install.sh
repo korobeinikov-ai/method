@@ -2,7 +2,8 @@
 # Установка метода KOROBEINIKOV AI на Mac. Два входа, одна установка:
 #   1) человек сам вставляет в Терминал (запуск = его согласие на список из README):
 #        curl -fsSL https://raw.githubusercontent.com/korobeinikov-ai/method/main/install.sh | bash
-#      Ставит всё, в конце открывает Claude в папке будущего проекта — там проводник спрашивает название дела.
+#      Можно и в терминале внутри приложения Claude. Ставит всё, в конце открывает новый чат приложения Claude в папке
+#      будущего проекта (нет приложения — Claude в Терминале), там проводник спрашивает название дела.
 #   2) Claude в приложении Claude (вкладка Code) по инструкции CLAUDE.md, после «да» человека, в фоне:
 #        bash <(curl -fsSL https://raw.githubusercontent.com/korobeinikov-ai/method/main/install.sh)
 #      Ставит то же; проект дальше заводит Claude по CLAUDE.md.
@@ -161,7 +162,20 @@ os.chmod(tmp, 0o600)
 os.replace(tmp, path)
 PY
 
-# Ввод с клавиатуры: при «curl | bash» он занят скриптом, берём сам Терминал. Именно /dev/ttysNNN, не /dev/tty:
+# Есть приложение Claude — работа дальше в нём: новый чат сразу в папке проекта, первое сообщение уже вписано.
+# Приложение само спросит подтвердить папку и не отправит сообщение без Enter — это два нажатия человека.
+if [ -d /Applications/Claude.app ] || [ -d "$HOME/Applications/Claude.app" ]; then
+  url=$(python3 -c 'import sys, urllib.parse as u
+q = "&q=" + u.quote(sys.argv[2]) if sys.argv[2] else ""
+print("claude://code/new?folder=" + u.quote(sys.argv[1], safe="") + q)' "$P" "$prompt")
+  if open "$url" 2>/dev/null; then
+    echo "✅ Готово: открылось приложение Claude в папке проекта — подтвердите папку и нажмите Enter"
+    exit 0
+  fi
+  echo "⚠️ Приложение Claude не открылось — открываю Claude здесь, в Терминале"
+fi
+
+# Приложения нет — Claude в Терминале. Ввод с клавиатуры: при «curl | bash» он занят скриптом, берём сам Терминал. Именно /dev/ttysNNN, не /dev/tty:
 # Claude на Mac следит за вводом через kqueue, а он с /dev/tty не работает (падает с EINVAL).
 TTY=/dev/$(ps -o tty= -p $$ 2>/dev/null | tr -d ' ')
 if [ ! -r "$TTY" ] || [ ! -c "$TTY" ]; then  # Терминала нет (запуск из программы): как открыть самому
