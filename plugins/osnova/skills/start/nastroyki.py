@@ -67,7 +67,9 @@ def explain(path, zachem):
 
 
 def load(only_vsegda=False):
-    t = json.loads(TEMPLATE.read_text(encoding="utf-8"))
+    # {CFG} — папка Claude человека: разрешения на скрипты метода пишем точным путём, без звёздочки перед ним
+    cfg = json.dumps(str(settings_path().parent))[1:-1]
+    t = json.loads(TEMPLATE.read_text(encoding="utf-8").replace("{CFG}", cfg))
     ours = t["vsegda"] if only_vsegda else {**t["nastroyki"], **t["vsegda"]}
     p = settings_path()
     if p.exists():

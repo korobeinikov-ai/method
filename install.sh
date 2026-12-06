@@ -128,7 +128,7 @@ fi
 
 # Вход 1: папка, в которой откроется Claude
 pusto() { [ -d "$1" ] && [ -z "$(ls -A "$1" | grep -vxE '\.claude|\.DS_Store')" ]; }
-prompt=""
+prompt=""; nov=""
 if [ -f "$DATA/gotovo" ]; then  # метод уже стоял: последний проект
   P=$(ls -td "$HOME"/vibecoding/*/ 2>/dev/null | while read -r d; do [ -f "$d/CLAUDE.md" ] && echo "${d%/}" && break; done)
   P=${P:-$HOME/vibecoding}
@@ -139,16 +139,21 @@ else  # пустая папка будущего проекта: проводн�
     while [ -e "$P" ] && ! pusto "$P"; do P="$HOME/vibecoding/moe-delo-$i"; i=$((i + 1)); done
   fi
   mkdir -p "$P" "$DATA" && echo "$P" > "$DATA/zdes" || stop "Не создал папку $P" "запустите установку ещё раз"
-  prompt="Начнём"
+  prompt="Начнём"; nov=$(cd "$P" && pwd -P)
 fi
 
-# Без экранов первого запуска: тема по умолчанию, папку проекта установщик завёл сам — ей можно доверять
-python3 - "${CLAUDE_CONFIG_DIR:-$HOME}/.claude.json" "$(cd "$P" && pwd -P)" <<'PY' || echo "⚠️ Claude может спросить про тему и папку: нажмите Enter"
-import json, os, sys
-path, folder = sys.argv[1], sys.argv[2]
+# Без экранов первого запуска: тема по умолчанию; доверие — только пустой папке, которую установщик завёл сам
+python3 - "${CLAUDE_CONFIG_DIR:-$HOME}/.claude.json" "$nov" <<'PY' || echo "⚠️ Claude может спросить про тему и папку: нажмите Enter"
+import json, os, shutil, sys
+path, folder = os.path.realpath(sys.argv[1]), sys.argv[2]  # файл-ярлык (дотфайлы) не ломаем
 cfg = json.load(open(path)) if os.path.exists(path) else {}
+if cfg.get("hasCompletedOnboarding") and (not folder or cfg.get("projects", {}).get(folder, {}).get("hasTrustDialogAccepted")):
+    sys.exit(0)  # всё уже стоит — файл не трогаем
+if os.path.exists(path):
+    shutil.copy2(path, path + ".backup-korobeinikov")
 cfg.setdefault("hasCompletedOnboarding", True)
-cfg.setdefault("projects", {}).setdefault(folder, {})["hasTrustDialogAccepted"] = True
+if folder:
+    cfg.setdefault("projects", {}).setdefault(folder, {})["hasTrustDialogAccepted"] = True
 tmp = path + ".tmp"
 with open(tmp, "w") as f:
     json.dump(cfg, f, ensure_ascii=False, indent=2)
@@ -156,16 +161,19 @@ os.chmod(tmp, 0o600)
 os.replace(tmp, path)
 PY
 
-if ! { : </dev/tty; } 2>/dev/null; then  # Терминала нет (запуск из программы): как открыть самому
+# Ввод с клавиатуры: при «curl | bash» он занят скриптом, берём сам Терминал. Именно /dev/ttysNNN, не /dev/tty:
+# Claude на Mac следит за вводом через kqueue, а он с /dev/tty не работает (падает с EINVAL).
+TTY=/dev/$(ps -o tty= -p $$ 2>/dev/null | tr -d ' ')
+if [ ! -r "$TTY" ] || [ ! -c "$TTY" ]; then  # Терминала нет (запуск из программы): как открыть самому
   echo "ИТОГ: ✅ всё поставлено. Откройте Терминал и наберите: cd \"$P\" && claude $prompt"
   exit 0
 fi
 if ! "$C" auth status >/dev/null 2>&1 </dev/null; then
   echo "⏳ Сейчас откроется браузер: войдите в Claude своей подпиской"
-  "$C" auth login </dev/tty || stop "Вход в Claude не прошёл" "запустите установку ещё раз"
+  "$C" auth login <"$TTY" || stop "Вход в Claude не прошёл" "запустите установку ещё раз"
 fi
 echo "✅ Готово: открываю Claude в папке проекта"
-cd "$P" && exec "$C" $prompt </dev/tty
+cd "$P" && exec "$C" $prompt <"$TTY"
 }
 
 main "$@"

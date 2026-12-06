@@ -29,8 +29,8 @@ curl -fsSL https://raw.githubusercontent.com/korobeinikov-ai/method/main/install
 
 Окна и браузера может и не быть: значит, это у вас уже стоит.
 
-### Удобнее в приложении Claude
-Так же ставится и на Windows. Поставьте приложение Claude со страницы https://claude.ai/download и войдите своей
+### Через приложение Claude — на Mac и на Windows
+Поставьте приложение Claude со страницы https://claude.ai/download и войдите своей
 подпиской. Откройте раздел Code (переключатель вверху окна), под полем ввода выберите папку «Документы», вставьте
 эту фразу и нажмите Enter:
 

@@ -10,8 +10,8 @@ Windows (`$env:OS` = `Windows_NT`) — эта инструкция не твоя
 https://raw.githubusercontent.com/korobeinikov-ai/method-windows/main/CLAUDE.md и делай по ней. Не Mac и не Windows —
 скажи честно, что метод работает на Mac (macOS 13 и новее) и на Windows 10 и 11, и на этом закончи.
 
-Весь код открыт на https://github.com/korobeinikov-ai/method — читай файлы целиком (`curl -fsSL <ссылка>`): пересказ
-страницы теряет подробности.
+Весь код открыт на https://github.com/korobeinikov-ai/method. Нужен файл — читай его целиком (`curl -fsSL <ссылка>`):
+пересказ страницы теряет подробности.
 
 ## Что поставит установка
 Команда — в шаге 2, её код: https://raw.githubusercontent.com/korobeinikov-ai/method/main/install.sh (около 170 строк).
