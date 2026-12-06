@@ -170,7 +170,7 @@ q = "&q=" + u.quote(sys.argv[2]) if sys.argv[2] else ""
 print("claude://code/new?folder=" + u.quote(sys.argv[1], safe="") + q)' "$P" "$prompt")
   if open "$url" 2>/dev/null; then
     echo "✅ Готово: открылось приложение Claude в папке проекта — подтвердите папку и нажмите Enter"
-    echo "   Чат не открылся — в приложении: новый чат, папка vibecoding → ${P##*/}, написать «${prompt:-привет}»"
+    echo "   Чат не открылся — в приложении Claude, раздел Code: новый сеанс (New session), папка vibecoding → ${P##*/}, написать «${prompt:-привет}»"
     exit 0
   fi
   echo "⚠️ Приложение Claude не открылось — открываю Claude здесь, в Терминале"
